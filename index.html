@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Complete Guide</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d2e;
+      --surface2: #252840;
+      --border: #2e3252;
+      --accent: #6c63ff;
+      --accent2: #00d4aa;
+      --accent3: #ff6b6b;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --code-bg: #0d1117;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; line-height: 1.6; }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed; left: 0; top: 0; width: 260px; height: 100vh;
+      background: var(--surface); border-right: 1px solid var(--border);
+      overflow-y: auto; z-index: 100; transition: transform 0.3s;
+    }
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .sidebar-header {
+      padding: 24px 20px 16px; border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #6c63ff22, #00d4aa11);
+    }
+    .sidebar-logo { font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: -0.5px; }
+    .sidebar-sub { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+    .sidebar-section { padding: 8px 0; }
+    .sidebar-section-title {
+      padding: 10px 20px 4px; font-size: 10px; text-transform: uppercase;
+      letter-spacing: 1.5px; color: var(--text-muted); font-weight: 700;
+    }
+    .sidebar a {
+      display: block; padding: 7px 20px; color: var(--text-muted); text-decoration: none;
+      font-size: 13.5px; border-left: 2px solid transparent; transition: all 0.15s;
+    }
+    .sidebar a:hover, .sidebar a.active {
+      color: var(--text); background: var(--surface2); border-left-color: var(--accent);
+    }
+    .sidebar a.active { color: var(--accent); font-weight: 600; }
+
+    /* Main */
+    .main { margin-left: 260px; padding: 0 0 80px; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1a1d2e 0%, #0f1117 50%, #1a1d2e 100%);
+      padding: 80px 60px; border-bottom: 1px solid var(--border); position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -50%; left: -10%; width: 400px; height: 400px;
+      background: radial-gradient(circle, #6c63ff22 0%, transparent 70%); pointer-events: none;
+    }
+    .hero::after {
+      content: ''; position: absolute; bottom: -30%; right: 5%; width: 300px; height: 300px;
+      background: radial-gradient(circle, #00d4aa11 0%, transparent 70%); pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-block; background: #6c63ff22; border: 1px solid #6c63ff44;
+      color: var(--accent); padding: 4px 14px; border-radius: 20px; font-size: 12px;
+      font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px;
+    }
+    .hero h1 { font-size: 52px; font-weight: 900; line-height: 1.1; margin-bottom: 16px; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { font-size: 18px; color: var(--text-muted); max-width: 600px; margin-bottom: 36px; }
+    .hero-stats { display: flex; gap: 32px; }
+    .hero-stat { text-align: center; }
+    .hero-stat .num { font-size: 28px; font-weight: 800; color: var(--accent2); }
+    .hero-stat .lbl { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* Content */
+    .content { padding: 0 60px; }
+    .section { padding: 60px 0; border-bottom: 1px solid var(--border); }
+    .section:last-child { border-bottom: none; }
+
+    .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 32px; }
+    .section-icon {
+      width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center;
+      justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+    .icon-purple { background: #6c63ff22; border: 1px solid #6c63ff44; }
+    .icon-teal { background: #00d4aa22; border: 1px solid #00d4aa44; }
+    .icon-red { background: #ff6b6b22; border: 1px solid #ff6b6b44; }
+    .icon-orange { background: #f59e0b22; border: 1px solid #f59e0b44; }
+    .icon-blue { background: #3b82f622; border: 1px solid #3b82f644; }
+    .icon-pink { background: #ec4899  22; border: 1px solid #ec489944; }
+    .section-title { font-size: 28px; font-weight: 800; }
+    .section-desc { font-size: 14px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Topic cards */
+    .topics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+    .topic-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px 22px; transition: all 0.2s; cursor: default;
+    }
+    .topic-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 30px #6c63ff22; }
+    .topic-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .topic-name { font-size: 15px; font-weight: 700; }
+    .topic-badge {
+      font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+      text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0;
+    }
+    .badge-beginner { background: #00d4aa22; color: var(--accent2); border: 1px solid #00d4aa44; }
+    .badge-intermediate { background: #f59e0b22; color: #f59e0b; border: 1px solid #f59e0b44; }
+    .badge-advanced { background: #ff6b6b22; color: var(--accent3); border: 1px solid #ff6b6b44; }
+    .topic-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+    /* Code blocks */
+    .code-block {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 20px 24px; margin: 16px 0; overflow-x: auto; position: relative;
+    }
+    .code-block pre { font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace; font-size: 13.5px; line-height: 1.7; }
+    .kw { color: #c792ea; font-weight: 600; }
+    .fn { color: #82aaff; }
+    .str { color: #c3e88d; }
+    .num { color: #f78c6c; }
+    .cmt { color: #546e7a; font-style: italic; }
+    .op { color: #89ddff; }
+    .tbl { color: #ffcb6b; }
+    .code-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+      color: var(--text-muted); margin-bottom: 8px;
+    }
+
+    /* Info boxes */
+    .info-box {
+      border-radius: 10px; padding: 16px 20px; margin: 16px 0;
+      border-left: 3px solid; font-size: 14px;
+    }
+    .info-box.tip { background: #00d4aa11; border-color: var(--accent2); }
+    .info-box.warning { background: #f59e0b11; border-color: #f59e0b; }
+    .info-box.note { background: #6c63ff11; border-color: var(--accent); }
+    .info-box strong { display: block; margin-bottom: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+    .info-box.tip strong { color: var(--accent2); }
+    .info-box.warning strong { color: #f59e0b; }
+    .info-box.note strong { color: var(--accent); }
+
+    /* Table */
+    .sql-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13.5px; }
+    .sql-table th {
+      background: var(--surface2); padding: 10px 14px; text-align: left;
+      font-weight: 700; color: var(--accent); border-bottom: 2px solid var(--border);
+      font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .sql-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+    .sql-table tr:hover td { background: var(--surface); color: var(--text); }
+    .sql-table code {
+      background: var(--code-bg); padding: 2px 6px; border-radius: 4px;
+      font-family: monospace; color: #82aaff; font-size: 12px;
+    }
+
+    /* Join diagram */
+    .join-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin: 20px 0; }
+    .join-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+      transition: all 0.2s;
+    }
+    .join-card:hover { border-color: var(--accent2); box-shadow: 0 4px 20px #00d4aa11; }
+    .join-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--accent2); }
+    .join-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+    .venn { display: flex; align-items: center; justify-content: center; height: 60px; margin: 10px 0; }
+    .circle {
+      width: 50px; height: 50px; border-radius: 50%; border: 2px solid;
+      display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700;
+    }
+    .circle-a { border-color: var(--accent); background: #6c63ff33; margin-right: -15px; }
+    .circle-b { border-color: var(--accent2); background: #00d4aa33; margin-left: -15px; }
+    .circle-full { border-color: var(--accent3); background: #ff6b6b22; }
+
+    /* Progress indicator */
+    .roadmap { display: flex; flex-direction: column; gap: 0; margin: 20px 0; }
+    .roadmap-item { display: flex; gap: 20px; padding-bottom: 20px; position: relative; }
+    .roadmap-item:last-child { padding-bottom: 0; }
+    .roadmap-item:last-child .roadmap-line { display: none; }
+    .roadmap-dot {
+      width: 12px; height: 12px; border-radius: 50%; background: var(--accent);
+      flex-shrink: 0; margin-top: 5px; position: relative; z-index: 1;
+    }
+    .roadmap-line {
+      position: absolute; left: 5px; top: 16px; bottom: 0; width: 2px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+    }
+    .roadmap-content { flex: 1; }
+    .roadmap-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+    .roadmap-detail { font-size: 13px; color: var(--text-muted); }
+
+    /* Search bar */
+    .search-wrapper { padding: 20px 60px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .search-bar {
+      width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 18px 10px 44px; font-size: 14px; color: var(--text); outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-bar:focus { border-color: var(--accent); }
+    .search-wrap { position: relative; max-width: 600px; }
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+
+    /* Mobile hamburger */
+    .hamburger { display: none; position: fixed; top: 16px; left: 16px; z-index: 200; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px; cursor: pointer; }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .hero { padding: 60px 24px; }
+      .hero h1 { font-size: 32px; }
+      .content { padding: 0 24px; }
+      .search-wrapper { padding: 16px 24px; }
+      .hamburger { display: block; }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* Animations */
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .section { animation: fadeInUp 0.4s ease both; }
+
+    .pill { display: inline-block; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 12px; font-family: monospace; color: var(--accent2); margin: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- Hamburger -->
+<button class="hamburger" onclick="document.querySelector('.sidebar').classList.toggle('open')" title="Menu">☰</button>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">SQL Guide</div>
+    <div class="sidebar-sub">Complete Reference</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a href="#intro" class="active">Introduction</a>
+    <a href="#basics">SQL Basics</a>
+    <a href="#datatypes">Data Types</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Core Commands</div>
+    <a href="#ddl">DDL — Define</a>
+    <a href="#dml">DML — Manipulate</a>
+    <a href="#dql">DQL — Query (SELECT)</a>
+    <a href="#dcl">DCL — Control</a>
+    <a href="#tcl">TCL — Transactions</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Querying</div>
+    <a href="#clauses">Clauses & Filters</a>
+    <a href="#joins">JOINs</a>
+    <a href="#subqueries">Subqueries</a>
+    <a href="#aggregates">Aggregate Functions</a>
+    <a href="#window">Window Functions</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Advanced</div>
+    <a href="#cte">CTEs</a>
+    <a href="#indexes">Indexes</a>
+    <a href="#views">Views</a>
+    <a href="#procedures">Stored Procedures</a>
+    <a href="#triggers">Triggers</a>
+    <a href="#constraints">Constraints & Keys</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Design & Theory</div>
+    <a href="#normalization">Normalization</a>
+    <a href="#acid">ACID Properties</a>
+    <a href="#performance">Performance Tips</a>
+    <a href="#roadmap">Learning Roadmap</a>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- Hero -->
+  <section class="hero" id="intro">
+    <div class="hero-tag">Complete SQL Reference</div>
+    <h1>Master <span>SQL</span> from<br/>Zero to Hero</h1>
+    <p>Everything you need to know about Structured Query Language — from basic SELECTs to advanced window functions, normalization, and performance tuning.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">20+</div><div class="lbl">Topics</div></div>
+      <div class="hero-stat"><div class="num">50+</div><div class="lbl">Code Examples</div></div>
+      <div class="hero-stat"><div class="num">All</div><div class="lbl">Levels</div></div>
+    </div>
+  </section>
+
+  <!-- Search -->
+  <div class="search-wrapper">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-bar" type="text" placeholder="Search topics, commands, keywords..." oninput="filterSections(this.value)" />
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- SQL Basics -->
+    <section class="section" id="basics">
+      <div class="section-header">
+        <div class="section-icon icon-purple">📘</div>
+        <div><div class="section-title">SQL Basics</div><div class="section-desc">What SQL is and how it works</div></div>
+      </div>
+      <p style="color:var(--text-muted); margin-bottom:20px;">SQL (Structured Query Language) is the standard language for managing and manipulating relational databases. It lets you store, retrieve, update, and delete data.</p>
+      <div class="topics-grid">
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">What is SQL?</span><span class="topic-badge badge-beginner">Beginner</span></div>
+          <div class="topic-desc">SQL communicates with relational databases (MySQL, PostgreSQL, SQLite, SQL Server, Oracle). It uses tables (rows & columns) to organize data.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">Relational Database</span><span class="topic-badge badge-beginner">Beginner</span></div>
+          <div class="topic-desc">Data is stored in tables that relate to each other via keys. Each table has a defined schema with columns and data types.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">SQL Categories</span><span class="topic-badge badge-beginner">Beginner</span></div>
+          <div class="topic-desc">DDL, DML, DQL, DCL, TCL — each category serves a specific purpose in managing data and database structure.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">Popular Databases</span><span class="topic-badge badge-beginner">Beginner</span></div>
+          <div class="topic-desc">MySQL, PostgreSQL, SQLite, Microsoft SQL Server, Oracle, MariaDB, CockroachDB — all support SQL with minor syntax differences.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Data Types -->
+    <section class="section" id="datatypes">
+      <div class="section-header">
+        <div class="section-icon icon-teal">🗂️</div>
+        <div><div class="section-title">Data Types</div><div class="section-desc">Column types and when to use them</div></div>
+      </div>
+      <table class="sql-table">
+        <thead><tr><th>Category</th><th>Type</th><th>Description</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Numeric</td><td><code>INT / INTEGER</code></td><td>Whole numbers (–2B to 2B)</td><td><code>42</code></td></tr>
+          <tr><td>Numeric</td><td><code>BIGINT</code></td><td>Large whole numbers</td><td><code>9999999999</code></td></tr>
+          <tr><td>Numeric</td><td><code>DECIMAL(p,s)</code></td><td>Exact decimal, precision + scale</td><td><code>99.99</code></td></tr>
+          <tr><td>Numeric</td><td><code>FLOAT / DOUBLE</code></td><td>Approximate floating-point</td><td><code>3.14159</code></td></tr>
+          <tr><td>String</td><td><code>CHAR(n)</code></td><td>Fixed-length string</td><td><code>'US'</code></td></tr>
+          <tr><td>String</td><td><code>VARCHAR(n)</code></td><td>Variable-length string up to n</td><td><code>'hello'</code></td></tr>
+          <tr><td>String</td><td><code>TEXT</code></td><td>Long text, no size limit</td><td>Blog post content</td></tr>
+          <tr><td>Date/Time</td><td><code>DATE</code></td><td>Date only: YYYY-MM-DD</td><td><code>'2024-01-15'</code></td></tr>
+          <tr><td>Date/Time</td><td><code>DATETIME</code></td><td>Date + time</td><td><code>'2024-01-15 10:30:00'</code></td></tr>
+          <tr><td>Date/Time</td><td><code>TIMESTAMP</code></td><td>Unix timestamp, auto-updated</td><td>Row created/modified</td></tr>
+          <tr><td>Boolean</td><td><code>BOOLEAN</code></td><td>TRUE / FALSE (1 / 0)</td><td><code>TRUE</code></td></tr>
+          <tr><td>Binary</td><td><code>BLOB</code></td><td>Binary large object (images, files)</td><td>Profile photo</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- DDL -->
+    <section class="section" id="ddl">
+      <div class="section-header">
+        <div class="section-icon icon-orange">🏗️</div>
+        <div><div class="section-title">DDL — Data Definition Language</div><div class="section-desc">CREATE, ALTER, DROP, TRUNCATE, RENAME</div></div>
+      </div>
+      <div class="info-box note"><strong>What is DDL?</strong>DDL commands define and modify the structure (schema) of the database — tables, columns, indexes, and constraints.</div>
+
+      <div class="code-label">CREATE TABLE</div>
+      <div class="code-block"><pre>
+<span class="kw">CREATE TABLE</span> <span class="tbl">employees</span> (
+    id          <span class="fn">INT</span>           <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    first_name  <span class="fn">VARCHAR</span>(<span class="num">50</span>)  <span class="kw">NOT NULL</span>,
+    last_name   <span class="fn">VARCHAR</span>(<span class="num">50</span>)  <span class="kw">NOT NULL</span>,
+    email       <span class="fn">VARCHAR</span>(<span class="num">100</span>) <span class="kw">UNIQUE NOT NULL</span>,
+    salary      <span class="fn">DECIMAL</span>(<span class="num">10,2</span>) <span class="kw">DEFAULT</span> <span class="num">50000.00</span>,
+    dept_id     <span class="fn">INT</span>,
+    hired_at    <span class="fn">DATE</span>,
+    <span class="kw">FOREIGN KEY</span> (dept_id) <span class="kw">REFERENCES</span> <span class="tbl">departments</span>(id)
+);</pre></div>
+
+      <div class="code-label">ALTER TABLE</div>
+      <div class="code-block"><pre>
+<span class="cmt">-- Add a column</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">employees</span> <span class="kw">ADD COLUMN</span> phone <span class="fn">VARCHAR</span>(<span class="num">20</span>);
+
+<span class="cmt">-- Modify a column</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">employees</span> <span class="kw">MODIFY COLUMN</span> salary <span class="fn">DECIMAL</span>(<span class="num">12,2</span>);
+
+<span class="cmt">-- Drop a column</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">employees</span> <span class="kw">DROP COLUMN</span> phone;
+
+<span class="cmt">-- Rename a column (PostgreSQL/MySQL 8+)</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">employees</span> <span class="kw">RENAME COLUMN</span> hired_at <span class="kw">TO</span> hire_date;</pre></div>
+
+      <div class="code-label">DROP & TRUNCATE</div>
+      <div class="code-block"><pre>
+<span class="cmt">-- Remove all data AND table structure</span>
+<span class="kw">DROP TABLE</span> <span class="tbl">employees</span>;
+
+<span class="cmt">-- Remove all rows, keep structure (faster than DELETE)</span>
+<span class="kw">TRUNCATE TABLE</span> <span class="tbl">employees</span>;
+
+<span class="cmt">-- Drop only if exists (safe)</span>
+<span class="kw">DROP TABLE IF EXISTS</span> <span class="tbl">temp_data</span>;</pre></div>
+
+      <div class="info-box warning"><strong>⚠ Warning</strong>DROP and TRUNCATE are irreversible without a backup. TRUNCATE cannot be rolled back in most databases.</div>
+    </section>
+
+    <!-- DML -->
+    <section class="section" id="dml">
+      <div class="section-header">
+        <div class="section-icon icon-red">✏️</div>
+        <div><div class="section-title">DML — Data Manipulation Language</div><div class="section-desc">INSERT, UPDATE, DELETE, MERGE</div></div>
+      </div>
+
+      <div class="code-label">INSERT</div>
+      <div class="code-block"><pre>
+<span class="cmt">-- Single row</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">employees</span> (first_name, last_name, email, salary)
+<span class="kw">VALUES</span> (<span class="str">'Alice'</span>, <span class="str">'Johnson'</span>, <span class="str">'alice@company.com'</span>, <span class="num">75000</span>);
+
+<span class="cmt">-- Multiple rows</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">employees</span> (first_name, last_name, email)
+<span class="kw">VALUES</span>
+    (<span class="str">'Bob'</span>, <span class="str">'Smith'</span>, <span class="str">'bob@company.com'</span>),
+    (<span class="str">'Carol'</span>, <span class="str">'Lee'</span>, <span class="str">'carol@company.com'</span>);
+
+<span class="cmt">-- Insert from another table</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">archive_employees</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span> <span class="kw">WHERE</span> hired_at <span class="op">&lt;</span> <span class="str">'2020-01-01'</span>;</pre></div>
+
+      <div class="code-label">UPDATE</div>
+      <div class="code-block"><pre>
+<span class="cmt">-- Update a single row</span>
+<span class="kw">UPDATE</span> <span class="tbl">employees</span>
+<span class="kw">SET</span> salary <span class="op">=</span> <span class="num">85000</span>, email <span class="op">=</span> <span class="str">'alice.j@company.com'</span>
+<span class="kw">WHERE</span> id <span class="op">=</span> <span class="num">1</span>;
+
+<span class="cmt">-- Update with calculation</span>
+<span class="kw">UPDATE</span> <span class="tbl">employees</span>
+<span class="kw">SET</span> salary <span class="op">=</span> salary <span class="op">*</span> <span class="num">1.10</span>    <span class="cmt">-- 10% raise</span>
+<span class="kw">WHERE</span> dept_id <span class="op">=</span> <span class="num">3</span>;</pre></div>
+
+      <div class="code-label">DELETE</div>
+      <div class="code-block"><pre>
+<span class="cmt">-- Delete specific rows</span>
+<span class="kw">DELETE FROM</span> <span class="tbl">employees</span> <span class="kw">WHERE</span> id <span class="op">=</span> <span class="num">5</span>;
+
+<span class="cmt">-- Delete with subquery</span>
+<span class="kw">DELETE FROM</span> <span class="tbl">employees</span>
+<span class="kw">WHERE</span> dept_id <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> id <span class="kw">FROM</span> <span class="tbl">departments</span> <span class="kw">WHERE</span> name <span class="op">=</span> <span class="str">'Inactive'</span>
+);
+
+<span class="cmt">-- ⚠ Delete ALL rows (use TRUNCATE for speed)</span>
+<span class="kw">DELETE FROM</span> <span class="tbl">employees</span>;</pre></div>
+    </section>
+
+    <!-- DQL -->
+    <section class="section" id="dql">
+      <div class="section-header">
+        <div class="section-icon icon-purple">🔍</div>
+        <div><div class="section-title">DQL — Data Query Language (SELECT)</div><div class="section-desc">The most important SQL command</div></div>
+      </div>
+
+      <div class="code-label">SELECT Anatomy</div>
+      <div class="code-block"><pre>
+<span class="kw">SELECT</span>   columns          <span class="cmt">-- What to retrieve</span>
+<span class="kw">FROM</span>     table_name       <span class="cmt">-- Source table</span>
+<span class="kw">JOIN</span>     other_table ...  <span class="cmt">-- Join related tables</span>
+<span class="kw">WHERE</span>    condition        <span class="cmt">-- Filter rows</span>
+<span class="kw">GROUP BY</span> column           <span class="cmt">-- Group for aggregation</span>
+<span class="kw">HAVING</span>   condition        <span class="cmt">-- Filter groups</span>
+<span class="kw">ORDER BY</span> column           <span class="cmt">-- Sort results</span>
+<span class="kw">LIMIT</span>    n                <span class="cmt">-- Limit rows returned</span>
+<span class="kw">OFFSET</span>   n;               <span class="cmt">-- Skip n rows (pagination)</span></pre></div>
+
+      <div class="code-label">Common SELECT Patterns</div>
+      <div class="code-block"><pre>
+<span class="cmt">-- Select all columns</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span>;
+
+<span class="cmt">-- Select specific columns with alias</span>
+<span class="kw">SELECT</span> first_name <span class="kw">AS</span> <span class="str">'First'</span>, salary <span class="kw">AS</span> <span class="str">'Pay'</span>
+<span class="kw">FROM</span> <span class="tbl">employees</span>;
+
+<span class="cmt">-- Distinct values</span>
+<span class="kw">SELECT DISTINCT</span> dept_id <span class="kw">FROM</span> <span class="tbl">employees</span>;
+
+<span class="cmt">-- Conditional column (CASE)</span>
+<span class="kw">SELECT</span> first_name,
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> salary <span class="op">&gt;</span> <span class="num">100000</span> <span class="kw">THEN</span> <span class="str">'Senior'</span>
+        <span class="kw">WHEN</span> salary <span class="op">&gt;</span> <span class="num">60000</span>  <span class="kw">THEN</span> <span class="str">'Mid'</span>
+        <span class="kw">ELSE</span> <span class="str">'Junior'</span>
+    <span class="kw">END AS</span> level
+<span class="kw">FROM</span> <span class="tbl">employees</span>;</pre></div>
+    </section>
+
+    <!-- DCL -->
+    <section class="section" id="dcl">
+      <div class="section-header">
+        <div class="section-icon icon-blue">🔐</div>
+        <div><div class="section-title">DCL — Data Control Language</div><div class="section-desc">GRANT and REVOKE permissions</div></div>
+      </div>
+      <div class="code-block"><pre>
+<span class="cmt">-- Grant permissions to a user</span>
+<span class="kw">GRANT SELECT</span>, <span class="kw">INSERT</span>, <span class="kw">UPDATE</span>
+<span class="kw">ON</span> <span class="tbl">employees</span>
+<span class="kw">TO</span> <span class="str">'hr_user'</span>@<span class="str">'localhost'</span>;
+
+<span class="cmt">-- Grant all privileges</span>
+<span class="kw">GRANT ALL PRIVILEGES ON</span> company_db.* <span class="kw">TO</span> <span class="str">'admin'</span>@<span class="str">'%'</span>;
+
+<span class="cmt">-- Revoke specific permission</span>
+<span class="kw">REVOKE DELETE ON</span> <span class="tbl">employees</span> <span class="kw">FROM</span> <span class="str">'hr_user'</span>@<span class="str">'localhost'</span>;
+
+<span class="cmt">-- Show grants</span>
+<span class="kw">SHOW GRANTS FOR</span> <span class="str">'hr_user'</span>@<span class="str">'localhost'</span>;</pre></div>
+    </section>
+
+    <!-- TCL -->
+    <section class="section" id="tcl">
+      <div class="section-header">
+        <div class="section-icon icon-teal">🔄</div>
+        <div><div class="section-title">TCL — Transaction Control Language</div><div class="section-desc">COMMIT, ROLLBACK, SAVEPOINT</div></div>
+      </div>
+      <div class="info-box note"><strong>Transactions</strong>A transaction is a unit of work that is either fully completed or fully rolled back — ensuring data integrity.</div>
+      <div class="code-block"><pre>
+<span class="kw">START TRANSACTION</span>;
+
+<span class="kw">UPDATE</span> <span class="tbl">accounts</span> <span class="kw">SET</span> balance <span class="op">=</span> balance <span class="op">-</span> <span class="num">500</span> <span class="kw">WHERE</span> id <span class="op">=</span> <span class="num">1</span>; <span class="cmt">-- Debit</span>
+<span class="kw">UPDATE</span> <span class="tbl">accounts</span> <span class="kw">SET</span> balance <span class="op">=</span> balance <span class="op">+</span> <span class="num">500</span> <span class="kw">WHERE</span> id <span class="op">=</span> <span class="num">2</span>; <span class="cmt">-- Credit</span>
+
+<span class="cmt">-- If everything is OK</span>
+<span class="kw">COMMIT</span>;
+
+<span class="cmt">-- If something went wrong</span>
+<span class="kw">ROLLBACK</span>;
+
+<span class="cmt">-- Savepoints for partial rollback</span>
+<span class="kw">SAVEPOINT</span> sp1;
+<span class="kw">UPDATE</span> <span class="tbl">employees</span> <span class="kw">SET</span> salary <span class="op">=</span> <span class="num">90000</span> <span class="kw">WHERE</span> id <span class="op">=</span> <span class="num">3</span>;
+<span class="kw">ROLLBACK TO</span> sp1; <span class="cmt">-- Only undo back to savepoint</span></pre></div>
+    </section>
+
+    <!-- Clauses -->
+    <section class="section" id="clauses">
+      <div class="section-header">
+        <div class="section-icon icon-orange">🔎</div>
+        <div><div class="section-title">Clauses & Filters</div><div class="section-desc">WHERE, ORDER BY, GROUP BY, HAVING, LIMIT</div></div>
+      </div>
+
+      <div class="code-label">WHERE — Filter Rows</div>
+      <div class="code-block"><pre>
+<span class="cmt">-- Comparison operators</span>
+<span class="kw">WHERE</span> salary <span class="op">&gt;</span> <span class="num">60000</span>
+<span class="kw">WHERE</span> dept_id <span class="op">=</span> <span class="num">3</span>
+<span class="kw">WHERE</span> last_name <span class="op">!=</span> <span class="str">'Smith'</span>
+
+<span class="cmt">-- Logical operators</span>
+<span class="kw">WHERE</span> salary <span class="op">&gt;</span> <span class="num">50000</span> <span class="kw">AND</span> dept_id <span class="op">=</span> <span class="num">2</span>
+<span class="kw">WHERE</span> dept_id <span class="op">=</span> <span class="num">1</span> <span class="kw">OR</span> dept_id <span class="op">=</span> <span class="num">2</span>
+<span class="kw">WHERE NOT</span> dept_id <span class="op">=</span> <span class="num">5</span>
+
+<span class="cmt">-- BETWEEN (inclusive)</span>
+<span class="kw">WHERE</span> salary <span class="kw">BETWEEN</span> <span class="num">50000</span> <span class="kw">AND</span> <span class="num">100000</span>
+
+<span class="cmt">-- IN / NOT IN</span>
+<span class="kw">WHERE</span> dept_id <span class="kw">IN</span> (<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>)
+<span class="kw">WHERE</span> status <span class="kw">NOT IN</span> (<span class="str">'inactive'</span>, <span class="str">'deleted'</span>)
+
+<span class="cmt">-- LIKE — pattern matching</span>
+<span class="kw">WHERE</span> first_name <span class="kw">LIKE</span> <span class="str">'A%'</span>        <span class="cmt">-- starts with A</span>
+<span class="kw">WHERE</span> email <span class="kw">LIKE</span> <span class="str">'%@gmail.com'</span>   <span class="cmt">-- ends with @gmail.com</span>
+<span class="kw">WHERE</span> last_name <span class="kw">LIKE</span> <span class="str">'_mith'</span>     <span class="cmt">-- _ = single char</span>
+
+<span class="cmt">-- NULL checks</span>
+<span class="kw">WHERE</span> phone <span class="kw">IS NULL</span>
+<span class="kw">WHERE</span> phone <span class="kw">IS NOT NULL</span></pre></div>
+
+      <div class="code-label">ORDER BY, GROUP BY, HAVING</div>
+      <div class="code-block"><pre>
+<span class="cmt">-- Order results</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span> <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span> <span class="kw">ORDER BY</span> last_name <span class="kw">ASC</span>, first_name <span class="kw">ASC</span>;
+
+<span class="cmt">-- Group and aggregate</span>
+<span class="kw">SELECT</span> dept_id, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> headcount, <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_salary
+<span class="kw">FROM</span> <span class="tbl">employees</span>
+<span class="kw">GROUP BY</span> dept_id;
+
+<span class="cmt">-- HAVING filters groups (not rows like WHERE)</span>
+<span class="kw">SELECT</span> dept_id, <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_sal
+<span class="kw">FROM</span> <span class="tbl">employees</span>
+<span class="kw">GROUP BY</span> dept_id
+<span class="kw">HAVING</span> <span class="fn">AVG</span>(salary) <span class="op">&gt;</span> <span class="num">70000</span>;
+
+<span class="cmt">-- Pagination</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span>
+<span class="kw">ORDER BY</span> id <span class="kw">LIMIT</span> <span class="num">10</span> <span class="kw">OFFSET</span> <span class="num">20</span>; <span class="cmt">-- Page 3 of 10-per-page</span></pre></div>
+    </section>
+
+    <!-- JOINs -->
+    <section class="section" id="joins">
+      <div class="section-header">
+        <div class="section-icon icon-teal">🔗</div>
+        <div><div class="section-title">JOINs</div><div class="section-desc">Combining data from multiple tables</div></div>
+      </div>
+
+      <div class="join-grid">
+        <div class="join-card">
+          <h4>INNER JOIN</h4>
+          <p>Returns only rows with matching values in both tables.</p>
+          <div class="venn"><div class="circle circle-a">A</div><div style="width:20px;height:20px;background:#6c63ff88;border-radius:2px;z-index:1;margin:0 -10px;"></div><div class="circle circle-b">B</div></div>
+        </div>
+        <div class="join-card">
+          <h4>LEFT JOIN</h4>
+          <p>All rows from left table + matching rows from right (NULLs for no match).</p>
+          <div class="venn"><div class="circle circle-a" style="background:#6c63ff66;">A</div><div class="circle circle-b" style="opacity:0.4;">B</div></div>
+        </div>
+        <div class="join-card">
+          <h4>RIGHT JOIN</h4>
+          <p>All rows from right table + matching rows from left.</p>
+          <div class="venn"><div class="circle circle-a" style="opacity:0.4;">A</div><div class="circle circle-b" style="background:#00d4aa66;">B</div></div>
+        </div>
+        <div class="join-card">
+          <h4>FULL OUTER JOIN</h4>
+          <p>All rows from both tables. NULLs where no match on either side.</p>
+          <div class="venn"><div class="circle circle-a" style="background:#6c63ff55;">A</div><div class="circle circle-b" style="background:#00d4aa55;">B</div></div>
+        </div>
+        <div class="join-card">
+          <h4>CROSS JOIN</h4>
+          <p>Every row in A paired with every row in B (Cartesian product).</p>
+          <div class="venn"><div style="font-size:28px;">A × B</div></div>
+        </div>
+        <div class="join-card">
+          <h4>SELF JOIN</h4>
+          <p>Join a table to itself — useful for hierarchical data (manager → employee).</p>
+          <div class="venn"><div style="font-size:28px;">A ↺ A</div></div>
+        </div>
+      </div>
+
+      <div class="code-label">JOIN Examples</div>
+      <div class="code-block"><pre>
+<span class="cmt">-- INNER JOIN: employees with their department name</span>
+<span class="kw">SELECT</span> e.first_name, e.last_name, d.name <span class="kw">AS</span> department
+<span class="kw">FROM</span> <span class="tbl">employees</span> e
+<span class="kw">INNER JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> e.dept_id <span class="op">=</span> d.id;
+
+<span class="cmt">-- LEFT JOIN: all employees, even those without a department</span>
+<span class="kw">SELECT</span> e.first_name, d.name <span class="kw">AS</span> department
+<span class="kw">FROM</span> <span class="tbl">employees</span> e
+<span class="kw">LEFT JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> e.dept_id <span class="op">=</span> d.id;
+
+<span class="cmt">-- SELF JOIN: employee and their manager</span>
+<span class="kw">SELECT</span> e.first_name <span class="kw">AS</span> employee, m.first_name <span class="kw">AS</span> manager
+<span class="kw">FROM</span> <span class="tbl">employees</span> e
+<span class="kw">LEFT JOIN</span> <span class="tbl">employees</span> m <span class="kw">ON</span> e.manager_id <span class="op">=</span> m.id;
+
+<span class="cmt">-- Multiple JOINs</span>
+<span class="kw">SELECT</span> o.id, c.name, p.title, o.quantity
+<span class="kw">FROM</span> <span class="tbl">orders</span> o
+<span class="kw">JOIN</span> <span class="tbl">customers</span> c <span class="kw">ON</span> o.customer_id <span class="op">=</span> c.id
+<span class="kw">JOIN</span> <span class="tbl">products</span> p  <span class="kw">ON</span> o.product_id  <span class="op">=</span> p.id;</pre></div>
+    </section>
+
+    <!-- Subqueries -->
+    <section class="section" id="subqueries">
+      <div class="section-header">
+        <div class="section-icon icon-purple">📦</div>
+        <div><div class="section-title">Subqueries</div><div class="section-desc">Nested queries inside queries</div></div>
+      </div>
+      <div class="code-block"><pre>
+<span class="cmt">-- Scalar subquery (returns one value)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span>
+<span class="kw">WHERE</span> salary <span class="op">&gt;</span> (<span class="kw">SELECT</span> <span class="fn">AVG</span>(salary) <span class="kw">FROM</span> <span class="tbl">employees</span>);
+
+<span class="cmt">-- Subquery in FROM clause (derived table)</span>
+<span class="kw">SELECT</span> dept_id, avg_sal
+<span class="kw">FROM</span> (
+    <span class="kw">SELECT</span> dept_id, <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_sal
+    <span class="kw">FROM</span> <span class="tbl">employees</span>
+    <span class="kw">GROUP BY</span> dept_id
+) <span class="kw">AS</span> dept_avgs
+<span class="kw">WHERE</span> avg_sal <span class="op">&gt;</span> <span class="num">65000</span>;
+
+<span class="cmt">-- EXISTS subquery</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">departments</span> d
+<span class="kw">WHERE EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> <span class="tbl">employees</span> e <span class="kw">WHERE</span> e.dept_id <span class="op">=</span> d.id
+);
+
+<span class="cmt">-- Correlated subquery (references outer query)</span>
+<span class="kw">SELECT</span> first_name, salary
+<span class="kw">FROM</span> <span class="tbl">employees</span> e1
+<span class="kw">WHERE</span> salary <span class="op">=</span> (
+    <span class="kw">SELECT MAX</span>(salary) <span class="kw">FROM</span> <span class="tbl">employees</span> e2
+    <span class="kw">WHERE</span> e2.dept_id <span class="op">=</span> e1.dept_id
+);</pre></div>
+    </section>
+
+    <!-- Aggregates -->
+    <section class="section" id="aggregates">
+      <div class="section-header">
+        <div class="section-icon icon-orange">📊</div>
+        <div><div class="section-title">Aggregate Functions</div><div class="section-desc">COUNT, SUM, AVG, MIN, MAX, and more</div></div>
+      </div>
+      <table class="sql-table">
+        <thead><tr><th>Function</th><th>Description</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><code>COUNT(*)</code></td><td>Count all rows</td><td><code>SELECT COUNT(*) FROM employees</code></td></tr>
+          <tr><td><code>COUNT(col)</code></td><td>Count non-NULL values</td><td><code>SELECT COUNT(phone) FROM employees</code></td></tr>
+          <tr><td><code>SUM(col)</code></td><td>Total sum of numeric column</td><td><code>SELECT SUM(salary) FROM employees</code></td></tr>
+          <tr><td><code>AVG(col)</code></td><td>Average of numeric column</td><td><code>SELECT AVG(salary) FROM employees</code></td></tr>
+          <tr><td><code>MIN(col)</code></td><td>Smallest value</td><td><code>SELECT MIN(salary) FROM employees</code></td></tr>
+          <tr><td><code>MAX(col)</code></td><td>Largest value</td><td><code>SELECT MAX(hired_at) FROM employees</code></td></tr>
+          <tr><td><code>GROUP_CONCAT</code></td><td>Concatenate values (MySQL)</td><td><code>SELECT GROUP_CONCAT(name) FROM tags</code></td></tr>
+          <tr><td><code>STRING_AGG</code></td><td>Concatenate values (PostgreSQL)</td><td><code>SELECT STRING_AGG(name, ',') FROM tags</code></td></tr>
+        </tbody>
+      </table>
+
+      <div class="code-label">String Functions</div>
+      <div class="code-block"><pre>
+<span class="fn">UPPER</span>(str)          <span class="cmt">-- 'hello' → 'HELLO'</span>
+<span class="fn">LOWER</span>(str)          <span class="cmt">-- 'HELLO' → 'hello'</span>
+<span class="fn">LENGTH</span>(str)         <span class="cmt">-- number of characters</span>
+<span class="fn">TRIM</span>(str)           <span class="cmt">-- remove leading/trailing spaces</span>
+<span class="fn">SUBSTRING</span>(str, 1, 3) <span class="cmt">-- extract part of string</span>
+<span class="fn">CONCAT</span>(a, <span class="str">' '</span>, b) <span class="cmt">-- join strings</span>
+<span class="fn">REPLACE</span>(str, <span class="str">'old'</span>, <span class="str">'new'</span>) <span class="cmt">-- replace substring</span>
+<span class="fn">COALESCE</span>(a, b, c)   <span class="cmt">-- first non-NULL value</span>
+<span class="fn">NULLIF</span>(a, b)        <span class="cmt">-- NULL if a = b, else a</span></pre></div>
+
+      <div class="code-label">Date Functions</div>
+      <div class="code-block"><pre>
+<span class="fn">NOW</span>()                          <span class="cmt">-- current datetime</span>
+<span class="fn">CURDATE</span>()                      <span class="cmt">-- current date (MySQL)</span>
+<span class="fn">CURRENT_DATE</span>                   <span class="cmt">-- current date (standard)</span>
+<span class="fn">DATEDIFF</span>(date1, date2)         <span class="cmt">-- difference in days</span>
+<span class="fn">DATE_ADD</span>(date, <span class="kw">INTERVAL</span> <span class="num">7</span> <span class="kw">DAY</span>) <span class="cmt">-- add 7 days</span>
+<span class="fn">YEAR</span>(date)                     <span class="cmt">-- extract year</span>
+<span class="fn">MONTH</span>(date)                    <span class="cmt">-- extract month</span>
+<span class="fn">DATE_FORMAT</span>(date, <span class="str">'%Y-%m'</span>)    <span class="cmt">-- format date</span></pre></div>
+    </section>
+
+    <!-- Window Functions -->
+    <section class="section" id="window">
+      <div class="section-header">
+        <div class="section-icon icon-pink">🪟</div>
+        <div><div class="section-title">Window Functions</div><div class="section-desc">Analytics without collapsing rows (Advanced)</div></div>
+      </div>
+      <div class="info-box tip"><strong>Key Insight</strong>Unlike GROUP BY which collapses rows, window functions compute over a "window" of rows while keeping each row intact.</div>
+
+      <div class="code-block"><pre>
+<span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>)   <span class="cmt">-- 1,2,3...</span>
+<span class="fn">RANK</span>()       <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>)   <span class="cmt">-- 1,2,2,4...</span>
+<span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>)   <span class="cmt">-- 1,2,2,3...</span>
+<span class="fn">NTILE</span>(<span class="num">4</span>)     <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> salary)         <span class="cmt">-- split into quartiles</span>
+<span class="fn">LAG</span>(salary)  <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> hired_at)        <span class="cmt">-- previous row's salary</span>
+<span class="fn">LEAD</span>(salary) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> hired_at)        <span class="cmt">-- next row's salary</span>
+<span class="fn">SUM</span>(salary)  <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_id)    <span class="cmt">-- sum per dept</span>
+<span class="fn">AVG</span>(salary)  <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_id <span class="kw">ORDER BY</span> id) <span class="cmt">-- running avg</span></pre></div>
+
+      <div class="code-label">Real Example — Top earner per department</div>
+      <div class="code-block"><pre>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> (
+    <span class="kw">SELECT</span>
+        first_name, dept_id, salary,
+        <span class="fn">RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> dept_id <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>) <span class="kw">AS</span> rnk
+    <span class="kw">FROM</span> <span class="tbl">employees</span>
+) <span class="kw">AS</span> ranked
+<span class="kw">WHERE</span> rnk <span class="op">=</span> <span class="num">1</span>;</pre></div>
+    </section>
+
+    <!-- CTEs -->
+    <section class="section" id="cte">
+      <div class="section-header">
+        <div class="section-icon icon-purple">🧩</div>
+        <div><div class="section-title">CTEs — Common Table Expressions</div><div class="section-desc">WITH clause for readable, reusable subqueries</div></div>
+      </div>
+      <div class="code-block"><pre>
+<span class="cmt">-- Basic CTE</span>
+<span class="kw">WITH</span> high_earners <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span> <span class="kw">WHERE</span> salary <span class="op">&gt;</span> <span class="num">90000</span>
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> high_earners;
+
+<span class="cmt">-- Multiple CTEs</span>
+<span class="kw">WITH</span>
+    dept_totals <span class="kw">AS</span> (
+        <span class="kw">SELECT</span> dept_id, <span class="fn">SUM</span>(salary) <span class="kw">AS</span> total
+        <span class="kw">FROM</span> <span class="tbl">employees</span> <span class="kw">GROUP BY</span> dept_id
+    ),
+    dept_info <span class="kw">AS</span> (
+        <span class="kw">SELECT</span> d.name, t.total
+        <span class="kw">FROM</span> <span class="tbl">departments</span> d <span class="kw">JOIN</span> dept_totals t <span class="kw">ON</span> d.id <span class="op">=</span> t.dept_id
+    )
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> dept_info <span class="kw">ORDER BY</span> total <span class="kw">DESC</span>;
+
+<span class="cmt">-- Recursive CTE (hierarchy)</span>
+<span class="kw">WITH RECURSIVE</span> org_chart <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> id, name, manager_id, <span class="num">0</span> <span class="kw">AS</span> level
+    <span class="kw">FROM</span> <span class="tbl">employees</span> <span class="kw">WHERE</span> manager_id <span class="kw">IS NULL</span>
+    <span class="kw">UNION ALL</span>
+    <span class="kw">SELECT</span> e.id, e.name, e.manager_id, oc.level <span class="op">+</span> <span class="num">1</span>
+    <span class="kw">FROM</span> <span class="tbl">employees</span> e <span class="kw">JOIN</span> org_chart oc <span class="kw">ON</span> e.manager_id <span class="op">=</span> oc.id
+)
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> org_chart;</pre></div>
+    </section>
+
+    <!-- Indexes -->
+    <section class="section" id="indexes">
+      <div class="section-header">
+        <div class="section-icon icon-blue">⚡</div>
+        <div><div class="section-title">Indexes</div><div class="section-desc">Speed up queries dramatically</div></div>
+      </div>
+      <div class="info-box tip"><strong>How Indexes Work</strong>An index is like a book's index — instead of scanning every page (row), the database jumps directly to the location. Trade-off: faster reads, slower writes.</div>
+      <div class="code-block"><pre>
+<span class="cmt">-- Create a basic index</span>
+<span class="kw">CREATE INDEX</span> idx_last_name <span class="kw">ON</span> <span class="tbl">employees</span>(last_name);
+
+<span class="cmt">-- Unique index (enforces uniqueness)</span>
+<span class="kw">CREATE UNIQUE INDEX</span> idx_email <span class="kw">ON</span> <span class="tbl">employees</span>(email);
+
+<span class="cmt">-- Composite index (multi-column)</span>
+<span class="kw">CREATE INDEX</span> idx_dept_salary <span class="kw">ON</span> <span class="tbl">employees</span>(dept_id, salary);
+
+<span class="cmt">-- Drop an index</span>
+<span class="kw">DROP INDEX</span> idx_last_name <span class="kw">ON</span> <span class="tbl">employees</span>;
+
+<span class="cmt">-- See query execution plan</span>
+<span class="kw">EXPLAIN SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employees</span> <span class="kw">WHERE</span> email <span class="op">=</span> <span class="str">'alice@company.com'</span>;</pre></div>
+      <div class="info-box warning"><strong>Index Best Practices</strong>Index columns used in WHERE, JOIN ON, and ORDER BY. Avoid over-indexing — each index slows down INSERT/UPDATE/DELETE.</div>
+    </section>
+
+    <!-- Views -->
+    <section class="section" id="views">
+      <div class="section-header">
+        <div class="section-icon icon-teal">👁️</div>
+        <div><div class="section-title">Views</div><div class="section-desc">Virtual tables based on a query</div></div>
+      </div>
+      <div class="code-block"><pre>
+<span class="cmt">-- Create a view</span>
+<span class="kw">CREATE VIEW</span> <span class="tbl">employee_summary</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span> e.id, e.first_name, e.last_name, d.name <span class="kw">AS</span> dept, e.salary
+<span class="kw">FROM</span> <span class="tbl">employees</span> e
+<span class="kw">JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> e.dept_id <span class="op">=</span> d.id;
+
+<span class="cmt">-- Query the view like a table</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">employee_summary</span> <span class="kw">WHERE</span> dept <span class="op">=</span> <span class="str">'Engineering'</span>;
+
+<span class="cmt">-- Replace a view</span>
+<span class="kw">CREATE OR REPLACE VIEW</span> <span class="tbl">employee_summary</span> <span class="kw">AS</span> ...;
+
+<span class="cmt">-- Drop a view</span>
+<span class="kw">DROP VIEW</span> <span class="tbl">employee_summary</span>;</pre></div>
+    </section>
+
+    <!-- Stored Procedures -->
+    <section class="section" id="procedures">
+      <div class="section-header">
+        <div class="section-icon icon-orange">⚙️</div>
+        <div><div class="section-title">Stored Procedures & Functions</div><div class="section-desc">Reusable SQL programs</div></div>
+      </div>
+      <div class="code-block"><pre>
+<span class="cmt">-- Create a stored procedure</span>
+<span class="kw">DELIMITER</span> //
+<span class="kw">CREATE PROCEDURE</span> <span class="fn">GiveRaise</span>(
+    <span class="kw">IN</span> dept INT,
+    <span class="kw">IN</span> pct  DECIMAL(<span class="num">5,2</span>)
+)
+<span class="kw">BEGIN</span>
+    <span class="kw">UPDATE</span> <span class="tbl">employees</span>
+    <span class="kw">SET</span> salary <span class="op">=</span> salary <span class="op">*</span> (<span class="num">1</span> <span class="op">+</span> pct <span class="op">/</span> <span class="num">100</span>)
+    <span class="kw">WHERE</span> dept_id <span class="op">=</span> dept;
+    <span class="fn">SELECT ROW_COUNT</span>() <span class="kw">AS</span> rows_affected;
+<span class="kw">END</span>//
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- Call it</span>
+<span class="kw">CALL</span> <span class="fn">GiveRaise</span>(<span class="num">3</span>, <span class="num">10</span>);  <span class="cmt">-- 10% raise for dept 3</span>
+
+<span class="cmt">-- Create a function</span>
+<span class="kw">CREATE FUNCTION</span> <span class="fn">FullName</span>(fname VARCHAR(<span class="num">50</span>), lname VARCHAR(<span class="num">50</span>))
+<span class="kw">RETURNS</span> VARCHAR(<span class="num">101</span>)
+<span class="kw">RETURN</span> <span class="fn">CONCAT</span>(fname, <span class="str">' '</span>, lname);</pre></div>
+    </section>
+
+    <!-- Triggers -->
+    <section class="section" id="triggers">
+      <div class="section-header">
+        <div class="section-icon icon-red">⚡</div>
+        <div><div class="section-title">Triggers</div><div class="section-desc">Automatic actions on INSERT, UPDATE, DELETE</div></div>
+      </div>
+      <div class="code-block"><pre>
+<span class="kw">CREATE TRIGGER</span> audit_salary_change
+<span class="kw">AFTER UPDATE ON</span> <span class="tbl">employees</span>
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">IF</span> OLD.salary <span class="op">!=</span> NEW.salary <span class="kw">THEN</span>
+        <span class="kw">INSERT INTO</span> <span class="tbl">salary_audit</span>
+            (employee_id, old_salary, new_salary, changed_at)
+        <span class="kw">VALUES</span>
+            (NEW.id, OLD.salary, NEW.salary, <span class="fn">NOW</span>());
+    <span class="kw">END IF</span>;
+<span class="kw">END</span>;</pre></div>
+    </section>
+
+    <!-- Constraints & Keys -->
+    <section class="section" id="constraints">
+      <div class="section-header">
+        <div class="section-icon icon-blue">🔑</div>
+        <div><div class="section-title">Constraints & Keys</div><div class="section-desc">Enforcing data integrity</div></div>
+      </div>
+      <table class="sql-table">
+        <thead><tr><th>Constraint</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>PRIMARY KEY</code></td><td>Uniquely identifies each row. Cannot be NULL. One per table.</td></tr>
+          <tr><td><code>FOREIGN KEY</code></td><td>Links to primary key of another table. Enforces referential integrity.</td></tr>
+          <tr><td><code>UNIQUE</code></td><td>All values in the column must be different. NULLs allowed (unlike PK).</td></tr>
+          <tr><td><code>NOT NULL</code></td><td>Column cannot contain NULL values.</td></tr>
+          <tr><td><code>CHECK</code></td><td>Validates column values against a condition: <code>CHECK (salary > 0)</code></td></tr>
+          <tr><td><code>DEFAULT</code></td><td>Sets a default value if none provided: <code>DEFAULT 'active'</code></td></tr>
+          <tr><td><code>AUTO_INCREMENT</code></td><td>Automatically generates a unique number for each new row (MySQL).</td></tr>
+        </tbody>
+      </table>
+      <div class="code-block"><pre>
+<span class="kw">CREATE TABLE</span> <span class="tbl">orders</span> (
+    id         <span class="fn">INT</span>           <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    customer_id <span class="fn">INT</span>          <span class="kw">NOT NULL</span>,
+    total      <span class="fn">DECIMAL</span>(<span class="num">10,2</span>) <span class="kw">CHECK</span> (total <span class="op">&gt;=</span> <span class="num">0</span>),
+    status     <span class="fn">VARCHAR</span>(<span class="num">20</span>)  <span class="kw">DEFAULT</span> <span class="str">'pending'</span>,
+    created_at <span class="fn">TIMESTAMP</span>    <span class="kw">DEFAULT CURRENT_TIMESTAMP</span>,
+    <span class="kw">FOREIGN KEY</span> (customer_id) <span class="kw">REFERENCES</span> <span class="tbl">customers</span>(id)
+        <span class="kw">ON DELETE CASCADE</span>
+        <span class="kw">ON UPDATE CASCADE</span>
+);</pre></div>
+    </section>
+
+    <!-- Normalization -->
+    <section class="section" id="normalization">
+      <div class="section-header">
+        <div class="section-icon icon-teal">📐</div>
+        <div><div class="section-title">Normalization</div><div class="section-desc">Designing efficient, redundancy-free databases</div></div>
+      </div>
+      <div class="topics-grid">
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">1NF — First Normal Form</span><span class="topic-badge badge-beginner">Beginner</span></div>
+          <div class="topic-desc">Each column holds atomic (single) values. No repeating groups. Each row is unique. No arrays in a column.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">2NF — Second Normal Form</span><span class="topic-badge badge-intermediate">Intermediate</span></div>
+          <div class="topic-desc">Must be in 1NF. Every non-key column must depend on the ENTIRE primary key (eliminates partial dependency).</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">3NF — Third Normal Form</span><span class="topic-badge badge-intermediate">Intermediate</span></div>
+          <div class="topic-desc">Must be in 2NF. No transitive dependencies — non-key columns must depend only on the primary key, not other non-key columns.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">BCNF — Boyce–Codd NF</span><span class="topic-badge badge-advanced">Advanced</span></div>
+          <div class="topic-desc">Stricter version of 3NF. Every determinant must be a candidate key. Handles edge cases 3NF misses.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">4NF & 5NF</span><span class="topic-badge badge-advanced">Advanced</span></div>
+          <div class="topic-desc">4NF: Eliminate multi-valued dependencies. 5NF: Eliminate join dependencies. Rarely applied in practice.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">Denormalization</span><span class="topic-badge badge-intermediate">Intermediate</span></div>
+          <div class="topic-desc">Intentionally adding redundancy for read performance. Common in analytics/OLAP systems. Opposite of normalization.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACID -->
+    <section class="section" id="acid">
+      <div class="section-header">
+        <div class="section-icon icon-red">🧪</div>
+        <div><div class="section-title">ACID Properties</div><div class="section-desc">Guarantees of reliable database transactions</div></div>
+      </div>
+      <div class="topics-grid">
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">A — Atomicity</span><span class="topic-badge badge-intermediate">Core</span></div>
+          <div class="topic-desc">A transaction is all-or-nothing. If any step fails, the entire transaction is rolled back. Like a bank transfer — both debit and credit happen or neither does.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">C — Consistency</span><span class="topic-badge badge-intermediate">Core</span></div>
+          <div class="topic-desc">Transactions bring the database from one valid state to another. All data integrity rules (constraints, cascades) must be satisfied after every transaction.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">I — Isolation</span><span class="topic-badge badge-intermediate">Core</span></div>
+          <div class="topic-desc">Concurrent transactions are isolated from each other. Levels: READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">D — Durability</span><span class="topic-badge badge-intermediate">Core</span></div>
+          <div class="topic-desc">Once committed, data is permanently stored — even after a crash. Achieved via write-ahead logging (WAL) and disk persistence.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Performance -->
+    <section class="section" id="performance">
+      <div class="section-header">
+        <div class="section-icon icon-orange">🚀</div>
+        <div><div class="section-title">Performance Tips</div><div class="section-desc">Write faster, more efficient queries</div></div>
+      </div>
+      <div class="topics-grid">
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">Use Indexes</span><span class="topic-badge badge-intermediate">Optimization</span></div>
+          <div class="topic-desc">Index columns used in WHERE, JOIN ON, ORDER BY. Use EXPLAIN to verify indexes are being used.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">Avoid SELECT *</span><span class="topic-badge badge-beginner">Best Practice</span></div>
+          <div class="topic-desc">Fetch only the columns you need. Reduces data transfer and can enable index-only scans.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">WHERE before HAVING</span><span class="topic-badge badge-intermediate">Optimization</span></div>
+          <div class="topic-desc">Filter rows with WHERE before grouping. HAVING filters after aggregation — use it only for aggregate conditions.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">Avoid Functions on Indexed Columns</span><span class="topic-badge badge-advanced">Optimization</span></div>
+          <div class="topic-desc"><code>WHERE YEAR(date) = 2024</code> breaks index use. Use <code>WHERE date BETWEEN '2024-01-01' AND '2024-12-31'</code> instead.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">Use EXISTS over IN</span><span class="topic-badge badge-advanced">Optimization</span></div>
+          <div class="topic-desc">EXISTS short-circuits after the first match. IN evaluates all values. EXISTS is faster for large subquery results.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">Limit Result Sets</span><span class="topic-badge badge-beginner">Best Practice</span></div>
+          <div class="topic-desc">Always use LIMIT for interactive queries. Paginate large datasets. Never pull millions of rows unnecessarily.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">Use EXPLAIN / EXPLAIN ANALYZE</span><span class="topic-badge badge-intermediate">Debugging</span></div>
+          <div class="topic-desc">See the query execution plan — which indexes are used, join strategy, estimated vs actual rows.</div>
+        </div>
+        <div class="topic-card">
+          <div class="topic-card-header"><span class="topic-name">Batch Large Operations</span><span class="topic-badge badge-advanced">Best Practice</span></div>
+          <div class="topic-desc">Break large DELETE/UPDATE into chunks: <code>DELETE ... LIMIT 1000</code> in a loop to avoid long locks.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roadmap -->
+    <section class="section" id="roadmap">
+      <div class="section-header">
+        <div class="section-icon icon-purple">🗺️</div>
+        <div><div class="section-title">Learning Roadmap</div><div class="section-desc">Your path from beginner to SQL expert</div></div>
+      </div>
+      <div class="roadmap">
+        <div class="roadmap-item">
+          <div><div class="roadmap-dot"></div><div class="roadmap-line"></div></div>
+          <div class="roadmap-content">
+            <div class="roadmap-title">Stage 1 — Foundations (Week 1–2)</div>
+            <div class="roadmap-detail">Learn what SQL is, install a local DB (SQLite/MySQL), practice SELECT, WHERE, ORDER BY, LIMIT. Understand tables, rows, columns.</div>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <div><div class="roadmap-dot"></div><div class="roadmap-line"></div></div>
+          <div class="roadmap-content">
+            <div class="roadmap-title">Stage 2 — CRUD Operations (Week 3)</div>
+            <div class="roadmap-detail">Master INSERT, UPDATE, DELETE. Create and modify tables with DDL. Understand data types and constraints.</div>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <div><div class="roadmap-dot"></div><div class="roadmap-line"></div></div>
+          <div class="roadmap-content">
+            <div class="roadmap-title">Stage 3 — JOINs & Aggregates (Week 4–5)</div>
+            <div class="roadmap-detail">Master INNER/LEFT/RIGHT JOIN. Learn GROUP BY, HAVING, COUNT/SUM/AVG. Practice on multi-table schemas.</div>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <div><div class="roadmap-dot"></div><div class="roadmap-line"></div></div>
+          <div class="roadmap-content">
+            <div class="roadmap-title">Stage 4 — Intermediate SQL (Week 6–8)</div>
+            <div class="roadmap-detail">Subqueries, CTEs, string/date functions, CASE expressions, UNION/INTERSECT/EXCEPT. Views and indexes.</div>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <div><div class="roadmap-dot"></div><div class="roadmap-line"></div></div>
+          <div class="roadmap-content">
+            <div class="roadmap-title">Stage 5 — Advanced SQL (Week 9–12)</div>
+            <div class="roadmap-detail">Window functions (ROW_NUMBER, RANK, LAG, LEAD), recursive CTEs, stored procedures, triggers, transactions.</div>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <div><div class="roadmap-dot"></div><div class="roadmap-line"></div></div>
+          <div class="roadmap-content">
+            <div class="roadmap-title">Stage 6 — Design & Performance (Ongoing)</div>
+            <div class="roadmap-detail">Normalization (1NF–3NF), ACID, query optimization, EXPLAIN, indexing strategies, partitioning, replication.</div>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <div><div class="roadmap-dot" style="background:var(--accent2)"></div></div>
+          <div class="roadmap-content">
+            <div class="roadmap-title">Stage 7 — Real-World Practice</div>
+            <div class="roadmap-detail">LeetCode SQL problems, HackerRank, SQLZoo, Mode Analytics, pgexercises.com. Build a real project with a database.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:32px;">
+        <div class="code-label">Practice Resources</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+          <span class="pill">leetcode.com/problemset/database</span>
+          <span class="pill">sqlzoo.net</span>
+          <span class="pill">pgexercises.com</span>
+          <span class="pill">hackerrank.com/domains/sql</span>
+          <span class="pill">mode.com/sql-tutorial</span>
+          <span class="pill">w3schools.com/sql</span>
+          <span class="pill">use-the-index-luke.com</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+  // Active sidebar link on scroll
+  const sections = document.querySelectorAll('.section, .hero');
+  const links = document.querySelectorAll('.sidebar a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const id = entry.target.id;
+        const active = document.querySelector(`.sidebar a[href="#${id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Sidebar nav smooth scroll + close on mobile
+  links.forEach(link => {
+    link.addEventListener('click', (e) => {
+      if (window.innerWidth <= 768) {
+        document.querySelector('.sidebar').classList.remove('open');
+      }
+    });
+  });
+
+  // Search
+  function filterSections(query) {
+    const q = query.toLowerCase();
+    if (!q) {
+      document.querySelectorAll('.section').forEach(s => s.style.display = '');
+      return;
+    }
+    document.querySelectorAll('.section').forEach(section => {
+      const text = section.innerText.toLowerCase();
+      section.style.display = text.includes(q) ? '' : 'none';
+    });
+  }
+</script>
+</body>
+</html>
